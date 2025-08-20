@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+ <title>BreakfastBuzz</title>
+</head>
+<body>
+ <h1>Welcome to BreakfastBuzz</h1>
+ <button onclick="showMenu()">View Menu</button>
+ <div id="menu"></div>
+ <h2>Your Order:</h2>
+ <div id="order"></div>
+ <button onclick="placeOrder()">Place Order</button>
+ <script>
+ let order = [];
+ function showMenu() {
+ const menu = [
+ { category: "Eggs", items: ["Scrambled", "Fried", "Poached"] },
+ { category: "Meats", items: ["Bacon", "Sausages", "Ham"] },
+ ];
+ let menuHTML = "";
+ menu.forEach(category => {
+ menuHTML += `<h2>${category.category}</h2><ul>`;
+ category.items.forEach(item => {
+ menuHTML += `<li>${item} <button onclick="addToOrder('${item}')">Add</button></li>`;
+ });
+ menuHTML += `</ul>`;
+ });
+ document.getElementById("menu").innerHTML = menuHTML;
+ }
+ function addToOrder(item) {
+ order.push(item);
+ updateOrder();
+ }
+ function updateOrder() {
+ let orderHTML = "";
+ order.forEach(item => {
+ orderHTML += `<p>${item}</p>`;
+ });
+ document.getElementById("order").innerHTML = orderHTML;
+ }
+function placeOrder() {
+ fetch('/api/order', { // updated URL
+ method: 'POST',
+ headers: { 'Content-Type': 'application/json' },
+ body: JSON.stringify({ items: order })
+ })
+ .then(response => response.text())
+ .then(message => alert(message));
+ order = [];
+ updateOrder();
+}
+ </script>
+</body>
+</html>
